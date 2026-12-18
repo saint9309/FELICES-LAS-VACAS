@@ -1,86 +1,53 @@
 # Felices las Vacas
 
-_Aplicación web desarrollada con stack mern. Es un e-commerce realizado para la empresa felices las vacas, donde los usuarios podrán ver y comprar sus productos y los administradores manejar el stock, precio, entre otras cosas de los mismos._
+Tienda en línea que desarrollamos en equipo para Felices las Vacas. Los clientes pueden consultar el catálogo, armar el carrito y comprar. Desde el panel de administración se gestionan los productos, los precios y el stock.
 
-## Demo 📦
+## Recorrido para entrevistas
 
-_Para ver una demo del proyecto desplegado, puedes ir a [Demo del proyecto](https://feliceslasvacas-white.herokuapp.com/)_
+[saint9309](https://github.com/saint9309) contribuyó al [registro de usuarios](frontend/src/pages/signUp.js) y a la [confirmación de compra por correo](backend/controllers/itemsController.js). Para seguir esos flujos, revisá las [rutas de la API](backend/routes/routes.js): `POST /api/users` crea la cuenta y `POST /api/shopConfirm` descuenta el stock antes de enviar el detalle del pedido.
 
-## Comenzando 🚀
+La demo de Heroku ya no está disponible. Para probar la confirmación sin instalar dependencias, conectarte a MongoDB ni enviar correos, ejecutá desde la raíz con Node.js 18 o posterior:
 
-```# Instalar dependencias para el servidor
-npm install
-
-# Instalar dependencias para el cliente
-npm install
-
-# Correr solo el servidor
-npm start en backend
-
-# Correr solo el cliente
-npm start en frontend
-
-# El servidor corre en http://localhost:4000 y el cliente en http://localhost:3000
+```sh
+node --test backend/test/confirmBuy.test.js
 ```
 
-### Pre-requisitos 📋
+Las pruebas verifican que la compra se confirme una sola vez aunque falte la configuración de correo o falle el envío, y que no se envíe la confirmación si falla la actualización del stock.
 
-Incluye un archivo `.env`en el directorio del servidor con las siguientes variables de entorno: MONGODB_URI, SECRETORKEY.
+## Ejecución local
 
+Necesitás Node.js, npm y una instancia de MongoDB de desarrollo. El cliente usa `node-sass` 4.14.1 y `react-scripts` 3.4.3. Para levantarlo, usá un entorno aislado compatible con esas versiones antiguas, distinto del que uses para las pruebas si hace falta.
 
-### Instalación 🔧
+1. Creá `backend/.env` con `MONGODB_URI`, `SECRETORKEY` y `PORT`. El cliente espera la API en el puerto `4000`. `HOST` es opcional.
+2. En una terminal, desde `backend/`, ejecutá `npm ci` y después `npm start`.
+3. Abrí `http://127.0.0.1:4000/api/items`. La API debe responder con la lista de productos, que puede estar vacía.
+4. En otra terminal, desde `frontend/`, ejecutá `npm ci` y después `npm start`.
+5. Abrí `http://localhost:3000` para ver la tienda.
 
-_Ingresar a la carpeta del repositorio_ 
+**Correo opcional.** Para habilitar el envío con Gmail, definí `MAIL_USER` y `MAIL_PASS` en `backend/.env` antes de iniciar el servidor. Si falta cualquiera de las dos, la compra se confirma sin enviar correo. Por defecto, la cuenta de envío también figura como remitente y contacto. Podés personalizarlos con `MAIL_FROM` y `MAIL_CONTACT`, respectivamente.
 
-_Ingresar a frontend_
+**Servicios externos.** Los formularios de perfil y dirección consultan una API de provincias en Heroku. El repositorio incluye una [versión en Flask](PyBackend/app.py), pero el cliente no apunta a ella en local. Las integraciones con Google y PayPal también dependen de servicios externos.
 
-```
-cd frontend
-npm install
-npm start
-```
+## Tecnologías
 
-_Ingresar a backend_
+- **Cliente:** [React](https://es.react.dev/) y [Redux](https://redux.js.org/).
+- **Servidor:** [Node.js](https://nodejs.org), [Express](https://expressjs.com), [bcryptjs](https://www.npmjs.com/package/bcryptjs), [jsonwebtoken](https://jwt.io/), Passport y Nodemailer.
+- **Datos:** [MongoDB](https://www.mongodb.com) y [Mongoose](https://mongoosejs.com/).
+- **Pagos:** PayPal.
 
-```
-cd backend
-npm install
-npm start
-```
+## Equipo y agradecimientos
 
-_Tras realizar estos pasos ya podrás visualizar el proyecto_
+Participaron en el proyecto:
 
+- **Emiliano Ruffini** ([emiruffini](https://github.com/emiruffini)): liderazgo del equipo y documentación.
+- **Santiago Chiavellini**
+- **Eddy Vega**
+- **Larisa Salazar**
+- **Ivan Camperchiolli**
 
-## Construido con 🛠️
+Gracias a Fer B por la mentoría y la paciencia, y a Mindhub por la oportunidad de crecer como desarrolladores.
 
-_Menciona las herramientas que utilizaste para crear tu proyecto_
-* [Node.js](https://nodejs.org) - Entorno de ejecución para JavaScript
-* [Express](https://expressjs.com) - Infraestructura de la aplicacion web
-* [MongoDB](https://www.mongodb.com) - Base de datos utilizada
-* [Mongoose](https://mongoosejs.com/) - Modelado de objetos (Object Document Mapper (ODM))
-* [Bcrypt](https://www.npmjs.com/package/bcrypt) - Librería para hashear contraseñas
-* [Jsonwebtoken](https://jwt.io/)
-* [React](https://es.reactjs.org/) - Framework utilizado
-* [Redux](https://es.redux.js.org/) - Utilizado para trabajar con un estado global
-* *Paypal* - Integración de pago utilizada
+## Licencia
 
-
-## Autores ✒️
-
-_Proyecto realizado de manera grupal_
-* **Emiliano Ruffini** - *Lider del grupo y documentación* [emiruffini](https://github.com/emiruffini)
-* **Santiago Chiavellini** - *integrante del grupo*
-* **Eddy Vega** - *integrante del grupo*
-* **Larisa Salazar** - *integrante del grupo*
-* **Ivan Camperchiolli** - *integrante del grupo*
-
-
-## Licencia 📄
-
-Todos los derechos reservados. 
-
-## Expresiones de Gratitud 🎁
-
-* Agradezco a Fer B por la mentoría y la paciencia 🍺
-* También a Mindhub por la oportunidad de crecer como developer 🤓
+Todos los derechos reservados.
 

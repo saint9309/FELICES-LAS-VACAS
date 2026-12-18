@@ -2,15 +2,24 @@ const Product = require('../models/itemModel');
 const nodeMailer = require('nodemailer')
 
 
-var transport = nodeMailer.createTransport({
-    port:465, 
-    host:"smtp.gmail.com",
-    auth: {
-        pass: "123456789Emi",
-        user: "emiruffini5@gmail.com"
-    },
-    tls: { rejectUnauthorized: false }
-})
+const { MAIL_USER = '', MAIL_PASS = '' } = process.env
+const transport = MAIL_USER.trim() && MAIL_PASS.trim()
+    ? nodeMailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: MAIL_USER, pass: MAIL_PASS }
+    })
+    : null
+
+async function sendConfirmation(mailOptions) {
+    if (!transport) return
+    try {
+        await transport.sendMail(mailOptions)
+    } catch {
+        console.warn('No se pudo enviar la confirmación de compra')
+    }
+}
 
 const itemsController = {
     newProduct: async (req, res) => {
@@ -87,20 +96,21 @@ const itemsController = {
               
             }));
             
-            var mailOptions = {
-                from: "Felices Las Vacas <notresponse@notreply.com>",
-                sender: "Felices Las Vacas <notresponse@notreply.com>",
-                to: `${email}`,
+            const from = process.env.MAIL_FROM || MAIL_USER
+            const contact = process.env.MAIL_CONTACT || from
+            const sender = `Felices Las Vacas <${from}>`
+            const mailOptions = {
+                from: sender,
+                sender,
+                to: email,
                 subject: "Compra confirmada",
                 html:  `<div>
                 <h1>Muchas gracias por tu compra</h1>
                 <h2>En el transcurso de 5 dias hábiles los productos llegaran a tu dirección<h2>
-                <h2>Por cualquier consulta comunicarse a feliceslasvacas@gmail.com<h2>               
+                <h2>Para consultas, <a href="mailto:${contact}">escribinos</a>.</h2>
                 </div>`,
             }
-            transport.sendMail(mailOptions, (error, info) => {
-                res.send("email enviado")
-            })
+            void sendConfirmation(mailOptions)
             res.json({
                 success:true,
                 response: "compra confirmada"

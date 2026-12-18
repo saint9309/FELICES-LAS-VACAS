@@ -2,15 +2,24 @@ const Product = require('../models/itemModel');
 const nodeMailer = require('nodemailer')
 
 
-var transport = nodeMailer.createTransport({
-    port:465, 
-    host:"smtp.gmail.com",
-    auth: {
-        pass: "123456789Emi",
-        user: "emiruffini5@gmail.com"
-    },
-    tls: { rejectUnauthorized: false }
-})
+const { MAIL_USER = '', MAIL_PASS = '' } = process.env
+const transport = MAIL_USER.trim() && MAIL_PASS.trim()
+    ? nodeMailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: MAIL_USER, pass: MAIL_PASS }
+    })
+    : null
+
+async function sendConfirmation(mailOptions) {
+    if (!transport) return
+    try {
+        await transport.sendMail(mailOptions)
+    } catch {
+        console.warn('No se pudo enviar la confirmación de compra')
+    }
+}
 
 const itemsController = {
     newProduct: async (req, res) => {
@@ -121,12 +130,13 @@ const itemsController = {
                 const act = await Product.updateOne({_id:productSaved._id}, {stock:newStock}) 
               
             }));
-            console.log(products)
-            https://postimg.cc/QKx9kNJy
-            var mailOptions = {
-                from: "Felices Las Vacas <notresponse@notreply.com>",
-                sender: "Felices Las Vacas <notresponse@notreply.com>",
-                to: `${email}`,
+            const from = process.env.MAIL_FROM || MAIL_USER
+            const contact = process.env.MAIL_CONTACT || from
+            const sender = `Felices Las Vacas <${from}>`
+            const mailOptions = {
+                from: sender,
+                sender,
+                to: email,
                 subject: "Compra confirmada",
                 html:  `<div style="height: 100vh;
                             width: 100%;overflow-y: scroll">
@@ -143,7 +153,7 @@ const itemsController = {
                             Esperamos verlo devuelta pronto!
                         </h2>
                         <br>
-                        <h4 style="color: #048f55; font-weight: bold;">Ante cualquier cambio de dirección o por cualquier consulta, puede comunicarse con nosotros haciendo click <a href="mailto:feliceslasvacas@gmail.com?Subject=Aquí%20el%20asunto%20del%20mail"> ${' '} aquí ${' '} </a>, o vía web.</h4>
+                        <h4>Para consultas o cambios de dirección, <a href="mailto:${contact}">escribinos</a>.</h4>
                         <div style="display: flex; 
                             align-items: center;
                             justify-content: space-around;
@@ -165,9 +175,7 @@ const itemsController = {
                 </div>`,
                 
             }
-            transport.sendMail(mailOptions, (error, info) => {
-                res.send("email enviado")
-            })
+            void sendConfirmation(mailOptions)
             res.json({
                 success:true,
                 response: "compra confirmada"
